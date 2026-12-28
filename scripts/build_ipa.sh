@@ -38,9 +38,9 @@ if ! command -v ldid >/dev/null 2>&1; then
   exit 1
 fi
 ldid -S "$PWD/build/Payload/Terminus.app/Terminus"
-(cd "$PWD/build" && /usr/bin/zip -qry Terminus.ipa Payload)
+(cd "$PWD/build" && /usr/bin/zip -qry FlagFlipper.ipa Payload)
 
 echo
 echo "build successful!"
-echo "ipa at: build/Terminus.ipa"
+echo "ipa at: build/FlagFlipper.ipa"
 exit 0
