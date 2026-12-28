@@ -17,7 +17,7 @@ xcodebuild \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY="" \
   archive \
-  -archivePath "$PWD/build/Terminus.xcarchive" 2>&1 | tee build/xcodebuild.log | xcpretty
+  -archivePath "$PWD/build/Terminus.xcarchive" 2>&1 | tee build/xcodebuild.log
 XC_EXIT=${PIPESTATUS[0]}
 if [ "$XC_EXIT" -ne 0 ]; then
   echo ""; echo "=== LAST 60 LINES OF RAW LOG ==="; tail -60 build/xcodebuild.log; echo "==="
