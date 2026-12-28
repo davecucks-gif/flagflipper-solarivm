@@ -36,6 +36,7 @@ def main() -> None:
         ("iPhone12,8", "24B156"),
         ("iPhone12,8", "24A446"),
         ("iPhone15,4", "24A446"),
+        ("iPhone18,2", "24B156"),
         ("iPhone19,2", "24A446"),
         ("iPhone19,4", "24A94425"),
         ("iPhone19,4", "24C65"),
@@ -82,6 +83,7 @@ def main() -> None:
     assert profile["status"] == "runtime-validated"
     assert profile["runtime_validated"] is True
     assert "| iPhone 15 (`iPhone15,4`) | 27.0.1 | `24A446` |" in readme
+    assert "| iPhone 17 Pro Max (`iPhone18,2`) | 27.2.1 | `24B156` |" in readme
     assert "https://x.com/ecc521" in readme
     assert "ecdsa521" not in readme
     assert "https://github.com/alfiecg24/libgrabkernel2" in readme

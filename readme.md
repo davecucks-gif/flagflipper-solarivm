@@ -22,6 +22,7 @@ Terminus has been tested on these device/build pairs:
 | iPhone SE (2nd generation, `iPhone12,8`) | 27.0.1 | `24A446` |
 | iPhone SE (2nd generation, `iPhone12,8`) | 27.2.1 | `24B156` |
 | iPhone 15 (`iPhone15,4`) | 27.0.1 | `24A446` |
+| iPhone 17 Pro Max (`iPhone18,2`) | 27.2.1 | `24B156` |
 | iPhone 18 Pro (`iPhone19,2`) | 27.0.1 | `24A446` |
 | iPhone Duo (`iPhone19,4`) | 27.1 | `24A94425` |
 
@@ -41,6 +42,13 @@ The `iPhone15,4` / `24A446` profile is runtime-validated on iPhone 15. Its
 retargeted H18 carrier planes, scratch window, standard kernel I/O proof,
 unaligned cross-qword write and exact restore were all verified on the exact
 build; see `device_profiles/iphone15,4-24a446.json`.
+
+The `iPhone18,2` / `24B156` profile was tested on iPhone 17 Pro Max for mapped
+kernel I/O and an acknowledged bulk session. A gated local research build used
+its exact-build RemoteCall table for a UI-free `getpid()` call and SpringBoard
+overlay demonstration. See the [bring-up record](docs/IPHONE18_2_24B156.md); RemoteCall
+leaves boot-scoped exception state and requires a full reboot before another
+attempt. The upstream Demo UI is not enabled for this target by this profile.
 
 The `iPhone19,2` / `24A446` profile is runtime-validated on iPhone 18 Pro. Its
 `arm64e.x1` kernel layout, H18 carrier planes, scratch window, standard kernel
