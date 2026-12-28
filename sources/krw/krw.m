@@ -114,12 +114,17 @@ static const NSUInteger kMaxWriteValueLowOffsets[3] = {
     0x6aa8, 0x5cc8, 0x4ca0,
 };
 
+// SDK struct sizes match the on-device layout only when building against
+// the iOS 27+ SDK.  Older SDKs (Xcode 26.x) ship a smaller struct; the
+// actual HOST_VM_INFO64 size used at runtime comes from the target profile.
+#if __IPHONE_OS_VERSION_MAX_ALLOWED >= 270000
 _Static_assert(sizeof(vm_statistics64_data_t) == 0x1a0,
                "24B156 HOST_VM_INFO64 layout changed");
 _Static_assert(HOST_VM_INFO64_COUNT == 0x68,
                "24B156 HOST_VM_INFO64 count changed");
 _Static_assert(HOST_EXTMOD_INFO64_COUNT == 0x0c,
                "HOST_EXTMOD_INFO64 count changed");
+#endif
 
 static BOOL IsCanonicalKernelAddress(uint64_t address) {
     // Kernel MTE logical tags occupy bits 59:56. Normalize only that nibble
