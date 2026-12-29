@@ -1,0 +1,93 @@
+name: Build unsigned Terminus IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26-intel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          uname -m
+          xcodebuild -version
+          sw_vers
+
+      - name: Show device profile check
+        run: |
+          grep -R "iPhone15,4" -n . --exclude-dir=.git | head -n 5 || true
+          grep -R "24A446" -n . --exclude-dir=.git | head -n 5 || true
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+
+          WORKSPACE=$(find . -maxdepth 2 -name "*.xcworkspace" | head -n 1 || true)
+          PROJECT=$(find . -maxdepth 2 -name "*.xcodeproj" | head -n 1 || true)
+
+          if [[ -n "$WORKSPACE" ]]; then
+            CONTAINER_FLAG="-workspace $WORKSPACE"
+            LIST_OUT=$(xcodebuild -list -workspace "$WORKSPACE")
+          elif [[ -n "$PROJECT" ]]; then
+            CONTAINER_FLAG="-project $PROJECT"
+            LIST_OUT=$(xcodebuild -list -project "$PROJECT")
+          else
+            echo "No Xcode project or workspace found" >&2
+            exit 1
+          fi
+
+          echo "$LIST_OUT"
+
+          SCHEME=$(echo "$LIST_OUT" | awk '
+            /Schemes:/ { in_schemes=1; next }
+            in_schemes && NF { print $1; exit }
+          ')
+          if [[ -z "$SCHEME" ]]; then
+            SCHEME="Terminus"
+          fi
+          echo "Using scheme: $SCHEME"
+
+          xcodebuild \
+            $CONTAINER_FLAG \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            ARCHS=arm64e \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+          APP=$(find build/Build/Products -type d -name "*.app" | head -n 1)
+          if [[ -z "$APP" ]]; then
+            echo "No .app found under build/Build/Products" >&2
+            find build -type d -name "*.app" || true
+            exit 1
+          fi
+
+          echo "APP_PATH=$APP" >> "$GITHUB_ENV"
+          echo "APP_NAME=$(basename "$APP")" >> "$GITHUB_ENV"
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" "Payload/"
+          IPA_NAME="${APP_NAME%.app}-unsigned.ipa"
+          zip -qr "$IPA_NAME" Payload
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Terminus-unsigned-ipa
+          path: ${{ env.IPA_NAME }}
+          retention-days: 14
